@@ -1,0 +1,354 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --m1:#f0fdf8;--m2:#d1fae5;--m3:#6ee7b7;--m4:#10b981;--m5:#059669;--m6:#047857;--m7:#064e3b;
+  --bg:#f0fdf8;--card:#ffffff;--border:#a7f3d0;--border2:#6ee7b7;
+  --txt:#064e3b;--txt2:#059669;--txt3:#10b981;
+  --danger-bg:#fff0f0;--danger-border:#fca5a5;--danger-txt:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#022c22;--card:#064e3b;--border:#047857;--border2:#059669;--txt:#d1fae5;--txt2:#6ee7b7;--txt3:#10b981;
+  --danger-bg:#2d1010;--danger-border:#ef4444;--danger-txt:#fca5a5;}
+}
+#app{padding:12px;background:var(--bg);min-height:100vh;font-family:var(--font-mono,monospace);}
+
+.title-bar{text-align:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid var(--border);}
+.title-bar h1{font-size:16px;font-weight:500;color:var(--txt);letter-spacing:.1em;text-transform:uppercase;}
+.title-bar p{font-size:10px;color:var(--txt2);margin-top:2px;letter-spacing:.05em;}
+
+.layout{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;align-items:start;}
+
+.left-panel{display:flex;flex-direction:column;gap:8px;}
+
+.config-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.config-box h3{font-size:10px;font-weight:500;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.field{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.field label{font-size:11px;color:var(--txt2);}
+.field input[type=number]{width:42px;font-size:11px;padding:3px 5px;border:1px solid var(--border2);border-radius:5px;background:var(--bg);color:var(--txt);}
+
+.btn-col{display:flex;flex-direction:column;gap:6px;}
+.btn{width:100%;font-size:11px;font-weight:500;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .15s;letter-spacing:.05em;text-transform:uppercase;text-align:center;border:1.5px solid var(--border2);background:var(--m2);color:var(--m7);}
+.btn:hover{background:var(--m3);border-color:var(--m4);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn.primary{background:var(--m4);border-color:var(--m5);color:#fff;}
+.btn.primary:hover{background:var(--m5);}
+.btn.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-txt);}
+.btn.danger:hover{background:#fee2e2;}
+.btn.active-auto{background:var(--m5);border-color:var(--m6);color:#fff;}
+@media(prefers-color-scheme:dark){
+  .btn{background:#065f46;color:#d1fae5;}.btn:hover{background:#047857;}
+  .btn.danger{background:#2d1010;color:#fca5a5;}.btn.danger:hover{background:#3d1515;}
+}
+
+.center-panel{display:flex;flex-direction:column;align-items:center;gap:8px;}
+#grid-container{display:flex;justify-content:center;}
+#grid{display:inline-grid;gap:3px;}
+
+.cell{width:54px;height:54px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:500;position:relative;border:1.5px solid transparent;transition:all .18s;}
+.coord{position:absolute;top:2px;left:3px;font-size:7px;opacity:.5;color:var(--txt2);}
+.icons{font-size:15px;line-height:1;}
+.lbl{font-size:8px;margin-top:2px;opacity:.85;}
+.cell-unknown{background:var(--card);border-color:var(--border);color:var(--txt2);}
+.cell-visited{background:#d1fae5;border-color:#34d399;color:#065f46;}
+.cell-safe{background:#a7f3d0;border-color:#10b981;color:#064e3b;}
+.cell-agent{background:var(--m4);border-color:var(--m5);color:#fff;}
+.cell-danger{background:#fef9c3;border-color:#fbbf24;color:#78350f;}
+.cell-pit{background:#1e1e1e;border-color:#374151;color:#9ca3af;}
+.cell-wumpus{background:#7f1d1d;border-color:#991b1b;color:#fecaca;}
+.cell-gold{background:#fef9c3;border-color:#f59e0b;color:#78350f;}
+.cell-start{outline:2px solid var(--m3);outline-offset:-2px;}
+.cell-reveal-pit{background:#374151;border-color:#6b7280;color:#e5e7eb;}
+.cell-reveal-wumpus{background:#991b1b;border-color:#b91c1c;color:#fecaca;}
+@media(prefers-color-scheme:dark){
+  .cell-unknown{background:#065f46;border-color:#047857;color:#6ee7b7;}
+  .cell-visited{background:#047857;border-color:#059669;color:#d1fae5;}
+  .cell-safe{background:#065f46;border-color:#10b981;color:#a7f3d0;}
+}
+
+.legend{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
+.leg{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--txt2);}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+.status-bar{width:100%;font-size:10px;padding:6px 10px;border-radius:6px;background:var(--card);color:var(--txt2);border:1px solid var(--border);text-align:center;}
+.status-bar.win{background:#d1fae5;color:#064e3b;border-color:#34d399;}
+.status-bar.lose{background:#fee2e2;color:#7f1d1d;border-color:#f87171;}
+@media(prefers-color-scheme:dark){
+  .status-bar.win{background:#064e3b;color:#a7f3d0;border-color:#10b981;}
+  .status-bar.lose{background:#450a0a;color:#fca5a5;border-color:#ef4444;}
+}
+
+.right-panel{display:flex;flex-direction:column;gap:7px;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px;}
+.panel h3{font-size:10px;font-weight:500;color:var(--txt3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.07em;}
+.metric{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.metric-val{font-size:14px;font-weight:500;color:var(--txt);}
+.metric-lbl{font-size:9px;color:var(--txt2);}
+.percept-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.tag{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:500;}
+.tag-breeze{background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;}
+.tag-stench{background:#f3e8ff;color:#4c1d95;border:1px solid #c4b5fd;}
+.tag-glitter{background:#fef9c3;color:#78350f;border:1px solid #fcd34d;}
+.tag-none{background:var(--m2);color:var(--m6);}
+@media(prefers-color-scheme:dark){.tag-none{background:var(--m7);color:var(--m3);}}
+.log{max-height:120px;overflow-y:auto;}
+.log-entry{font-size:9px;color:var(--txt2);padding:2px 0;border-bottom:.5px solid var(--border);line-height:1.5;}
+.log-entry.inf{color:var(--m4);}.log-entry.ok{color:#16a34a;}.log-entry.warn{color:#d97706;}.log-entry.err{color:#dc2626;}
+@media(prefers-color-scheme:dark){.log-entry.ok{color:#86efac;}.log-entry.warn{color:#fcd34d;}.log-entry.err{color:#fca5a5;}}
+.kb-list{max-height:70px;overflow-y:auto;}
+.kb-clause{font-size:8px;color:var(--txt2);line-height:1.6;word-break:break-all;}
+</style>
+
+<div id="app">
+  <div class="title-bar">
+    <h1>Wumpus World</h1>
+    <p>Propositional Logic Agent</p>
+  </div>
+
+  <div class="layout">
+
+    <div class="left-panel">
+      <div class="config-box">
+        <h3>Settings</h3>
+        <div class="field"><label>Rows</label><input type="number" id="inp-rows" value="4" min="3" max="7"></div>
+        <div class="field"><label>Cols</label><input type="number" id="inp-cols" value="4" min="3" max="7"></div>
+        <div class="field"><label>Pits</label><input type="number" id="inp-pits" value="2" min="1" max="6"></div>
+      </div>
+      <div class="btn-col">
+        <button class="btn primary" onclick="initGame()">&#9658; New Game</button>
+        <button class="btn" id="btn-step" onclick="agentStep()" disabled>&#9655; Step</button>
+        <button class="btn" id="btn-auto" onclick="toggleAuto()" disabled>&#9655;&#9655; Run Auto</button>
+        <button class="btn" id="btn-stop" onclick="stopAuto()" disabled>&#9632; Stop</button>
+        <button class="btn danger" id="btn-reveal" onclick="revealAll()" disabled>&#9672; Reveal All</button>
+      </div>
+    </div>
+
+    <div class="center-panel">
+      <div id="grid-container"><div id="grid"></div></div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:#10b981"></div>Agent</div>
+        <div class="leg"><div class="leg-dot" style="background:#d1fae5;border:1px solid #34d399"></div>Visited</div>
+        <div class="leg"><div class="leg-dot" style="background:#a7f3d0;border:1px solid #10b981"></div>Safe</div>
+        <div class="leg"><div class="leg-dot" style="background:#fff;border:1px solid #a7f3d0"></div>Unknown</div>
+        <div class="leg"><div class="leg-dot" style="background:#1e1e1e"></div>Pit</div>
+        <div class="leg"><div class="leg-dot" style="background:#7f1d1d"></div>Wumpus</div>
+        <div class="leg"><div class="leg-dot" style="background:#fef9c3;border:1px solid #f59e0b"></div>Gold</div>
+      </div>
+      <div id="status" class="status-bar">Press New Game to begin.</div>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel">
+        <h3>Metrics</h3>
+        <div class="metric"><span class="metric-lbl">Inference steps</span><span class="metric-val" id="m-inf">0</span></div>
+        <div class="metric"><span class="metric-lbl">Cells visited</span><span class="metric-val" id="m-vis">0</span></div>
+        <div class="metric"><span class="metric-lbl">Safe deduced</span><span class="metric-val" id="m-safe">0</span></div>
+        <div class="metric"><span class="metric-lbl">Score</span><span class="metric-val" id="m-score">0</span></div>
+        <div class="metric"><span class="metric-lbl">Position</span><span class="metric-val" id="m-pos">—</span></div>
+      </div>
+      <div class="panel">
+        <h3>Percepts</h3>
+        <div class="percept-tags" id="percepts"><span class="tag tag-none">none</span></div>
+      </div>
+      <div class="panel">
+        <h3>KB clauses</h3>
+        <div class="kb-list" id="kb-display"></div>
+      </div>
+      <div class="panel">
+        <h3>Agent log</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let ROWS,COLS,PITS,agentPos,wumpusPos,goldPos,pitSet;
+let visited=new Set(),safeSet=new Set(),confirmedPits=new Set(),confirmedWumpus=new Set();
+let KB=[],kbLog=[],inferenceSteps=0,gameOver=false,autoRunning=false,autoTimer=null;
+let score=0,revealed=false;
+
+function key(r,c){return r+','+c;}
+function adj(r,c){let o=[];if(r>0)o.push([r-1,c]);if(r<ROWS-1)o.push([r+1,c]);if(c>0)o.push([r,c-1]);if(c<COLS-1)o.push([r,c+1]);return o;}
+function pit(r,c){return'P_'+r+'_'+c;}function wump(r,c){return'W_'+r+'_'+c;}
+function breeze(r,c){return'B_'+r+'_'+c;}function stench(r,c){return'S_'+r+'_'+c;}
+function neg(l){return l.startsWith('~')?l.slice(1):'~'+l;}
+function setToStr(s){return s?[...s].sort().join('|'):'';}
+function tell(clause){KB.push(new Set(clause));if(clause.length<=2)kbLog.unshift(clause.join(' v '));if(kbLog.length>30)kbLog.pop();}
+function tellFact(l){tell([l]);}
+function resolve(c1,c2){let o=[];for(let l of c1){if(c2.has(neg(l))){let r=new Set([...c1,...c2]);r.delete(l);r.delete(neg(l));let t=false;for(let x of r){if(r.has(neg(x))){t=true;break;}}if(!t)o.push(r.size===0?null:r);}}return o;}
+function ask(goalLit){
+  inferenceSteps++;
+  let clauses=KB.map(s=>new Set(s));clauses.push(new Set([neg(goalLit)]));
+  let changed=true,seen=new Set(clauses.map(setToStr));
+  for(let iter=0;iter<300&&changed;iter++){
+    changed=false;let newC=[];
+    for(let i=0;i<clauses.length;i++)for(let j=i+1;j<clauses.length;j++){
+      for(let r of resolve(clauses[i],clauses[j])){
+        if(r===null)return true;
+        let s=setToStr(r);if(!seen.has(s)){seen.add(s);newC.push(r);changed=true;}
+      }
+    }
+    clauses=clauses.concat(newC);
+  }
+  return false;
+}
+function perceive(r,c){
+  let br=false,st=false,gl=false;
+  for(let[nr,nc]of adj(r,c)){if(pitSet.has(key(nr,nc)))br=true;if(nr===wumpusPos[0]&&nc===wumpusPos[1])st=true;}
+  if(r===goldPos[0]&&c===goldPos[1])gl=true;
+  return{breeze:br,stench:st,glitter:gl};
+}
+function updateKB(r,c,p){
+  tellFact(neg(pit(r,c)));tellFact(neg(wump(r,c)));
+  let nb=adj(r,c);
+  if(p.breeze){tell([neg(breeze(r,c)),...nb.map(([nr,nc])=>pit(nr,nc))]);}
+  else{for(let[nr,nc]of nb){tellFact(neg(pit(nr,nc)));safeSet.add(key(nr,nc));}}
+  if(p.stench){tell([neg(stench(r,c)),...nb.map(([nr,nc])=>wump(nr,nc))]);}
+  else{for(let[nr,nc]of nb)tellFact(neg(wump(nr,nc)));}
+}
+function deduceSafe(r,c){return ask(neg(pit(r,c)))&&ask(neg(wump(r,c)));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+function initGame(){
+  stopAuto();
+  ROWS=Math.max(3,Math.min(7,parseInt(document.getElementById('inp-rows').value)||4));
+  COLS=Math.max(3,Math.min(7,parseInt(document.getElementById('inp-cols').value)||4));
+  PITS=Math.max(1,Math.min(Math.floor(ROWS*COLS*0.2),parseInt(document.getElementById('inp-pits').value)||2));
+  visited=new Set();safeSet=new Set();confirmedPits=new Set();confirmedWumpus=new Set();
+  KB=[];kbLog=[];inferenceSteps=0;gameOver=false;score=0;revealed=false;
+  agentPos=[0,0];safeSet.add(key(0,0));visited.add(key(0,0));
+  let safe0=new Set([key(0,0)]);for(let[nr,nc]of adj(0,0))safe0.add(key(nr,nc));
+  let cells=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!safe0.has(key(r,c)))cells.push([r,c]);
+  shuffle(cells);
+  let allCells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!(r===0&&c===0))allCells.push([r,c]);
+  shuffle(allCells);goldPos=allCells[0];
+  if(cells.length<1+PITS)PITS=Math.max(1,cells.length-1);
+  wumpusPos=cells[0];
+  pitSet=new Set();for(let i=1;i<=PITS&&i<cells.length;i++)pitSet.add(key(cells[i][0],cells[i][1]));
+  tellFact(neg(pit(0,0)));tellFact(neg(wump(0,0)));
+  let p=perceive(0,0);if(p.breeze)tellFact(breeze(0,0));if(p.stench)tellFact(stench(0,0));
+  updateKB(0,0,p);
+  document.getElementById('btn-reveal').textContent='Reveal All';
+  logMsg('New '+ROWS+'x'+COLS+' game. Pits='+PITS,'ok');
+  ['btn-step','btn-auto','btn-stop','btn-reveal'].forEach(id=>document.getElementById(id).disabled=false);
+  updateUI();setStatus('Agent at (0,0). Step or Run Auto.','');
+}
+
+function bfsStep(r,c,target){
+  let[tr,tc]=target,queue=[[r,c]],seen=new Set([key(r,c)]),par={};
+  while(queue.length){
+    let[cr,cc]=queue.shift();
+    if(cr===tr&&cc===tc){let k=key(tr,tc),steps=[];while(par[k]){steps.unshift(k);k=par[k];}if(steps.length){let[sr,sc]=steps[0].split(',').map(Number);return[sr,sc];}return null;}
+    for(let[nr,nc]of adj(cr,cc)){let nk=key(nr,nc);if(seen.has(nk))continue;seen.add(nk);par[nk]=key(cr,cc);if(visited.has(nk)||safeSet.has(nk)||nk===key(tr,tc))queue.push([nr,nc]);}
+  }return null;
+}
+
+function agentStep(){
+  if(gameOver)return;
+  let[r,c]=agentPos;
+  if(r===goldPos[0]&&c===goldPos[1]){gameOver=true;score+=1000;logMsg('Gold! Win! Score='+score,'ok');setStatus('Gold collected! Agent wins! Score: '+score,'win');updateUI();return;}
+  let cands=[],seen2=new Set();
+  for(let vk of visited){let[vr,vc]=vk.split(',').map(Number);for(let[nr,nc]of adj(vr,vc)){let k=key(nr,nc);if(!visited.has(k)&&!seen2.has(k)){seen2.add(k);cands.push([nr,nc]);}}}
+  let safeMoves=[],unkMoves=[];
+  for(let[nr,nc]of cands){
+    let k=key(nr,nc);
+    if(safeSet.has(k)){safeMoves.push([nr,nc]);}
+    else{logMsg('Resolving ('+nr+','+nc+')...','inf');if(deduceSafe(nr,nc)){safeSet.add(k);safeMoves.push([nr,nc]);logMsg('KB proves safe('+nr+','+nc+')','ok');}else{unkMoves.push([nr,nc]);}}
+  }
+  let goldK=key(goldPos[0],goldPos[1]);
+  if(safeSet.has(goldK)&&!visited.has(goldK))safeMoves.push(goldPos);
+  let chosen=null;
+  if(safeMoves.length>0){
+    let goldAdj=safeMoves.filter(([nr,nc])=>nr===goldPos[0]&&nc===goldPos[1]);
+    if(goldAdj.length>0&&adj(r,c).some(([ar,ac])=>ar===goldPos[0]&&ac===goldPos[1])){chosen=goldAdj[0];}
+    else{
+      safeMoves.sort((a,b)=>{
+        let da=Math.abs(a[0]-goldPos[0])+Math.abs(a[1]-goldPos[1])+Math.abs(a[0]-r)+Math.abs(a[1]-c);
+        let db=Math.abs(b[0]-goldPos[0])+Math.abs(b[1]-goldPos[1])+Math.abs(b[0]-r)+Math.abs(b[1]-c);
+        return da-db;
+      });
+      let adjS=safeMoves.filter(([nr,nc])=>adj(r,c).some(([ar,ac])=>ar===nr&&ac===nc));
+      chosen=adjS.length>0?adjS[0]:(bfsStep(r,c,safeMoves[0])||safeMoves[0]);
+    }
+  }
+  if(!chosen&&unkMoves.length>0){
+    unkMoves.sort(()=>Math.random()-.5);
+    let adjU=unkMoves.filter(([nr,nc])=>adj(r,c).some(([ar,ac])=>ar===nr&&ac===nc));
+    chosen=adjU.length>0?adjU[0]:(bfsStep(r,c,unkMoves[0])||unkMoves[0]);
+  }
+  if(!chosen){gameOver=true;logMsg('No moves left.','warn');setStatus('Exploration complete. No path to gold.','');updateUI();return;}
+  let next=chosen;
+  if(!adj(r,c).some(([ar,ac])=>ar===next[0]&&ac===next[1])){let s=bfsStep(r,c,chosen);if(!s){gameOver=true;updateUI();return;}next=s;}
+  agentPos=next;let[nr,nc]=next,nk=key(nr,nc);score-=1;
+  if(pitSet.has(nk)){confirmedPits.add(nk);gameOver=true;score-=1000;logMsg('Fell into pit! Score='+score,'err');setStatus('Agent fell into a pit! Game over. Score: '+score,'lose');updateUI();return;}
+  if(nr===wumpusPos[0]&&nc===wumpusPos[1]){confirmedWumpus.add(nk);gameOver=true;score-=1000;logMsg('Eaten by Wumpus! Score='+score,'err');setStatus('Agent eaten by Wumpus! Game over. Score: '+score,'lose');updateUI();return;}
+  visited.add(nk);
+  let p=perceive(nr,nc);if(p.breeze)tellFact(breeze(nr,nc));if(p.stench)tellFact(stench(nr,nc));
+  updateKB(nr,nc,p);
+  logMsg('Move to ('+nr+','+nc+')'+(p.breeze?' [breeze]':'')+(p.stench?' [stench]':'')+(p.glitter?' [GLITTER]':''),'');
+  if(p.glitter){gameOver=true;score+=1000;logMsg('Gold! Win! Score='+score,'ok');setStatus('Gold collected! Agent wins! Score: '+score,'win');}
+  updateUI();
+}
+
+function revealAll(){
+  revealed=!revealed;
+  document.getElementById('btn-reveal').textContent=revealed?'Hide Hazards':'Reveal All';
+  updateUI();
+}
+
+function updateUI(){
+  let[ar,ac]=agentPos;
+  let g=document.getElementById('grid');
+  g.style.gridTemplateColumns='repeat('+COLS+', 54px)';g.innerHTML='';
+  for(let r=ROWS-1;r>=0;r--){
+    for(let c=0;c<COLS;c++){
+      let k=key(r,c),div=document.createElement('div');div.className='cell';
+      div.innerHTML='<span class="coord">'+r+','+c+'</span>';
+      let isAgent=(r===ar&&c===ac),isPit=confirmedPits.has(k),isWumpus=confirmedWumpus.has(k);
+      let isGoldCell=(r===goldPos[0]&&c===goldPos[1]);
+      let revPit=revealed&&pitSet.has(k)&&!isPit;
+      let revWumpus=revealed&&r===wumpusPos[0]&&c===wumpusPos[1]&&!isWumpus;
+      let revGold=revealed&&isGoldCell&&!gameOver;
+      let icons='',lbl='';
+      if(isPit){div.classList.add('cell-pit');icons='*';lbl='pit';}
+      else if(isWumpus){div.classList.add('cell-wumpus');icons='W';lbl='wumpus';}
+      else if(isAgent){div.classList.add('cell-agent');icons='A';lbl='agent';}
+      else if(gameOver&&isGoldCell){div.classList.add('cell-gold');icons='G';lbl='gold';}
+      else if(revPit){div.classList.add('cell-reveal-pit');icons='*';lbl='pit?';}
+      else if(revWumpus){div.classList.add('cell-reveal-wumpus');icons='W';lbl='wumpus?';}
+      else if(revGold){div.classList.add('cell-gold');icons='G';lbl='gold';}
+      else if(visited.has(k)){div.classList.add('cell-visited');icons='v';}
+      else if(safeSet.has(k)){div.classList.add('cell-safe');icons='s';lbl='safe';}
+      else{div.classList.add('cell-unknown');}
+      if(r===0&&c===0)div.classList.add('cell-start');
+      div.innerHTML+='<span class="icons">'+icons+'</span>';
+      if(lbl)div.innerHTML+='<span class="lbl">'+lbl+'</span>';
+      g.appendChild(div);
+    }
+  }
+  document.getElementById('m-inf').textContent=inferenceSteps;
+  document.getElementById('m-vis').textContent=visited.size;
+  document.getElementById('m-safe').textContent=safeSet.size;
+  document.getElementById('m-score').textContent=score;
+  document.getElementById('m-pos').textContent='('+ar+','+ac+')';
+  let[r,c]=[ar,ac],p=perceive(r,c),ptags=document.getElementById('percepts');
+  ptags.innerHTML='';
+  if(!p.breeze&&!p.stench&&!p.glitter)ptags.innerHTML='<span class="tag tag-none">none</span>';
+  if(p.breeze)ptags.innerHTML+='<span class="tag tag-breeze">breeze</span>';
+  if(p.stench)ptags.innerHTML+='<span class="tag tag-stench">stench</span>';
+  if(p.glitter)ptags.innerHTML+='<span class="tag tag-glitter">glitter!</span>';
+  document.getElementById('kb-display').innerHTML=kbLog.slice(0,12).map(x=>'<div class="kb-clause">'+x.replace(/&/g,'&amp;')+'</div>').join('');
+}
+function logMsg(msg,cls){let d=document.getElementById('log'),e=document.createElement('div');e.className='log-entry'+(cls?' '+cls:'');e.textContent=msg;d.prepend(e);while(d.children.length>40)d.lastChild.remove();}
+function setStatus(msg,cls){let s=document.getElementById('status');s.className='status-bar'+(cls?' '+cls:'');s.textContent=msg;}
+function toggleAuto(){
+  if(autoRunning){stopAuto();}
+  else{autoRunning=true;document.getElementById('btn-auto').classList.add('active-auto');document.getElementById('btn-auto').textContent='>> Running...';autoStep();}
+}
+function stopAuto(){autoRunning=false;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;let b=document.getElementById('btn-auto');b.classList.remove('active-auto');b.textContent='>> Run Auto';}
+function autoStep(){if(!autoRunning||gameOver){stopAuto();return;}agentStep();if(!gameOver)autoTimer=setTimeout(autoStep,500);else stopAuto();}
+</script>
